@@ -10,8 +10,9 @@ import com.spring.memory.dto.tag.TagDTO;
 
 @Data
 public class UpdateMemoryDTO {
-    @Size(max = 255, message = "Title must not exceed 255 characters")
+    @Size(max = 150, message = "Title must not exceed 150 characters")
     private String title;
+    @Size(min = 10, message = "Content must be at least 10 characters")
     private String content;
     private String[] mediaUrl;
     private MemoryStatus status;

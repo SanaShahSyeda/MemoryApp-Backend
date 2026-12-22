@@ -56,11 +56,11 @@ public class MemoryService {
                 if (title == null || title.trim().isEmpty())
                     continue;
                 String t = title.trim();
-                Optional<Tag> existing = tagRepository.findByTitle(t);
+                Optional<Tag> existing = tagRepository.findByTitleAndUserId(t, userId);
                 if (existing.isPresent()) {
                     tags.add(existing.get());
                 } else {
-                    Tag newTag = Tag.builder().title(t).build();
+                    Tag newTag = Tag.builder().title(t).user(board.getUser()).build();
                     Tag savedTag = tagRepository.save(newTag);
                     tags.add(savedTag);
                 }
@@ -142,7 +142,10 @@ public class MemoryService {
         if (req.getTagTitles() != null) {
             memory.getTags().clear();
             for (String tagTitle : req.getTagTitles()) {
-                tagRepository.findByTitle(tagTitle)
+                if (tagTitle == null || tagTitle.trim().isEmpty()) {
+                    continue;
+                }
+                tagRepository.findByTitleAndUserId(tagTitle.trim(), userId)
                         .ifPresent(memory.getTags()::add);
             }
         }
@@ -219,15 +222,24 @@ public class MemoryService {
         return deletedMemory;
     }
 
-    public Page<MemoryDTO> getAllMemoriesOfBoard(Integer id, int page, int limit) {
+    @Transactional(readOnly = true)
+    public Page<MemoryDTO> getAllMemoriesOfBoard(Integer id, Integer userId, int page, int limit) {
+        boardRepository.findByIdAndUserId(id, userId)
+                .orElseThrow(() -> new BadRequestException("Board not found or not owned by user"));
         Pageable pageable = PageRequest.of(page, limit);
         Page<Memory> memoryPage = memoryRepository.findByBoardId(id, pageable);
         return memoryPage.map(memoryMapper::toDto);
     }
 
-    public MemoryDTO getMemoryById(Integer memoryId) {
+    @Transactional(readOnly = true)
+    public MemoryDTO getMemoryById(Integer memoryId, Integer userId) {
         Memory memory = memoryRepository.findById(memoryId)
                 .orElseThrow(() -> new BadRequestException("Memory not found"));
+
+        if (memory.getBoard() == null || memory.getBoard().getUser() == null ||
+                !memory.getBoard().getUser().getId().equals(userId)) {
+            throw new BadRequestException("Memory not found or not owned by user");
+        }
 
         // map to DTO here so related lazy associations are initialized by the mapper
         return memoryMapper.toDto(memory);

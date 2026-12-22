@@ -47,14 +47,16 @@ public class MemoryController {
     @GetMapping("board/all/{id}")
     public ResponseEntity<Page<MemoryDTO>> getAllMemoriesOfBoard(@PathVariable Integer id,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int limit) {
-        Page<MemoryDTO> memoryPage = memoryService.getAllMemoriesOfBoard(id, page, limit);
+            @RequestParam(defaultValue = "10") int limit,
+            @AuthenticationPrincipal CustomUserDetails user) {
+        Page<MemoryDTO> memoryPage = memoryService.getAllMemoriesOfBoard(id, user.getId(), page, limit);
         return ResponseEntity.ok(memoryPage);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<MemoryDTO> getMemoryById(@PathVariable Integer id) {
-        MemoryDTO dto = memoryService.getMemoryById(id);
+    public ResponseEntity<MemoryDTO> getMemoryById(@PathVariable Integer id,
+            @AuthenticationPrincipal CustomUserDetails user) {
+        MemoryDTO dto = memoryService.getMemoryById(id, user.getId());
         return ResponseEntity.ok(dto);
     }
 

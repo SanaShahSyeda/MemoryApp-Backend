@@ -12,9 +12,10 @@ import org.springframework.web.multipart.MultipartFile;
 @Data
 public class CreateMemoryDTO {
     @NotBlank(message = "Title is required")
-    @Size(max = 255, message = "Title must not exceed 255 characters")
+    @Size(max = 150, message = "Title must not exceed 150 characters")
     private String title;
     @NotBlank(message = "Content is required")
+    @Size(min = 10, message = "Content must be at least 10 characters")
     private String content;
     private MultipartFile[] mediaFiles;
     private MemoryStatus status;

@@ -108,9 +108,14 @@ public class AuthService {
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
         refreshTokenService.deleteByUser(user);
+        UserDTO userDTO = new UserDTO(
+                user.getEmail(),
+                user.getAvatarUrl(),
+                user.getCreatedAt(),
+                user.getUpdatedAt());
         LogoutResponseDTO res = new LogoutResponseDTO();
         res.setMessage("Logged out successfully");
-        res.setUser(user);
+        res.setUser(userDTO);
         return res;
     }
 }

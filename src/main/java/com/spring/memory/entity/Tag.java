@@ -23,4 +23,9 @@ public class Tag {
     @Size(max = 255, message = "Tag title must not exceed 255 characters")
     @Column(name = "title", nullable = false, length = 255)
     private String title;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    @ToString.Exclude
+    private User user;
 }

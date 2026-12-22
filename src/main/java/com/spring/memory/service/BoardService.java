@@ -88,9 +88,9 @@ public class BoardService {
         return dto;
     }
 
-    public BoardDTO getBoardById(Integer id) {
-        Board board = boardRepository.findById(id)
-                .orElseThrow(() -> new BadRequestException("Board not found"));
+    public BoardDTO getBoardById(Integer id, Integer currentUserId) {
+        Board board = boardRepository.findByIdAndUserId(id, currentUserId)
+                .orElseThrow(() -> new BadRequestException("Board not found or not owned by user"));
 
         return boardMapper.toDto(board);
     }

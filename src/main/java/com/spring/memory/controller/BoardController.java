@@ -60,9 +60,11 @@ public class BoardController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<BoardDTO> getBoardById(@PathVariable Integer id){
-        BoardDTO dto = boardService.getBoardById(id);
-        return  ResponseEntity.ok(dto);
+    public ResponseEntity<BoardDTO> getBoardById(
+            @PathVariable Integer id,
+            @AuthenticationPrincipal CustomUserDetails user) {
+        BoardDTO dto = boardService.getBoardById(id, user.getId());
+        return ResponseEntity.ok(dto);
     }
 
 }
