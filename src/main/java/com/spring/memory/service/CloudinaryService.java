@@ -14,9 +14,9 @@ public class CloudinaryService implements FileStorageService {
     private final Cloudinary cloudinary;
 
     public CloudinaryService(
-            @Value("${cloudinary.cloud_name:}") String cloudName,
-            @Value("${cloudinary.api_key:}") String apiKey,
-            @Value("${cloudinary.api_secret:}") String apiSecret) {
+            @Value("${cloudinary.cloud-name:}") String cloudName,
+            @Value("${cloudinary.api-key:}") String apiKey,
+            @Value("${cloudinary.api-secret:}") String apiSecret) {
 
         this.cloudinary = new Cloudinary(ObjectUtils.asMap(
                 "cloud_name", cloudName,
