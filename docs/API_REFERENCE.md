@@ -20,7 +20,9 @@ All endpoints are prefixed with `/api/v1`.
 | POST   | `/api/v1/auth/register` | Register a new user (body: `RegisterDTO`)                                                 | No   |
 | POST   | `/api/v1/auth/login`    | Login and receive access + refresh tokens (body: `LoginDTO`)                              | No   |
 | POST   | `/api/v1/auth/refresh`  | Exchange a refresh token for a new access + refresh pair (body: `RefreshTokenRequestDTO`) | No   |
-| POST   | `/api/v1/auth/logout`   | Logout the currently authenticated user; returns `LogoutResponseDTO` (`message`, `user`)  | Yes  |
+| POST   | `/api/v1/auth/logout`          | Logout the currently authenticated user; returns `LogoutResponseDTO` (`message`, `user` as `UserDTO`) | Yes  |
+| POST   | `/api/v1/auth/forgot-password` | Request a password reset token (body: `ForgotPasswordRequestDTO`); returns generic message | No   |
+| POST   | `/api/v1/auth/reset-password`  | Reset password with single-use token (body: `ResetPasswordRequestDTO`); revokes sessions   | No   |
 
 
 > [!Note]
@@ -54,14 +56,18 @@ All endpoints are prefixed with `/api/v1`.
 | POST   | `/api/v1/tags/create`      | Create a tag (body: `CreateTagDTO`) | Yes  | Body: `CreateTagDTO` |
 | PUT    | `/api/v1/tags/update/{id}` | Update a tag (body: `UpdateTagDTO`) | Yes  | Body: `UpdateTagDTO` |
 | GET    | `/api/v1/tags/{id}`        | Get a tag by id                     | Yes  | -                    |
-| GET    | `/api/v1/tags/all`         | List all tags                       | Yes  | -                    |
+| GET    | `/api/v1/tags/all`         | List tags for the authenticated user| Yes  | -                    |
 | DELETE | `/api/v1/tags/delete/{id}` | Delete a tag                        | Yes  | -                    |
 
 **Users** (`/api/v1/users`)
 
-| Method | Path                    | Description                             | Auth | Notes                                                                                                                                                                                                        |
-| ------ | ----------------------- | --------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| PUT    | `/api/v1/users/profile` | Update the authenticated user's profile | Yes  | `multipart/form-data`; form fields: `avatar` (file, optional), `removeAvatar` (boolean). Returns `UserDTO` (`email`, `avatarUrl`, `createdAt`, `updatedAt`). Include `Authorization: Bearer <token>` header. |
+| Method | Path                       | Description                             | Auth | Notes                                                                                                                                                                                                        |
+| ------ | -------------------------- | --------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| GET    | `/api/v1/users/me`         | Get the authenticated user's profile    | Yes  | Returns `UserDTO` (`email`, `avatarUrl`, `createdAt`, `updatedAt`).                                                                                                                                          |
+| PUT    | `/api/v1/users/profile`    | Update the authenticated user's profile | Yes  | `multipart/form-data`; form fields: `avatar` (file, optional), `removeAvatar` (boolean). Returns `UserDTO` (`email`, `avatarUrl`, `createdAt`, `updatedAt`). Include `Authorization: Bearer <token>` header. |
+| PATCH  | `/api/v1/users/me/email`   | Update the authenticated user's email   | Yes  | JSON body: `UpdateEmailDTO` (`newEmail`, `currentPassword`). Issues a fresh `LoginResponseDTO` (`token`, `refreshToken`, `user`) because the JWT subject is the email.                                       |
+| PATCH  | `/api/v1/users/me/password`| Update the authenticated user's password| Yes  | JSON body: `UpdatePasswordDTO` (`currentPassword`, `newPassword`). Revokes refresh tokens and returns `MessageResponseDTO`.                                                                                  |
+| DELETE | `/api/v1/users/me`         | Delete the authenticated user's account | Yes  | JSON body: `DeleteAccountDTO` (`currentPassword`). Cascades related DB records, performs best-effort Cloudinary cleanup, and returns `DeleteResponseDTO<UserDTO>`.                                           |
 
 
 > [!Note]
