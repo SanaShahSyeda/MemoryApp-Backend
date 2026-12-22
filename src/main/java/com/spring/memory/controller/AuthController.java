@@ -1,8 +1,10 @@
 package com.spring.memory.controller;
 
+import com.spring.memory.dto.MessageResponseDTO;
 import com.spring.memory.dto.user.*;
 import com.spring.memory.entity.CustomUserDetails;
 import com.spring.memory.service.AuthService;
+import com.spring.memory.service.PasswordResetService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -15,9 +17,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/auth")
 public class AuthController {
     private final AuthService authService;
+    private final PasswordResetService passwordResetService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, PasswordResetService passwordResetService) {
         this.authService = authService;
+        this.passwordResetService = passwordResetService;
     }
 
     @PostMapping("/register")
@@ -44,6 +48,16 @@ public class AuthController {
     ) {
         LogoutResponseDTO dto = authService.logout(user.getId());
         return ResponseEntity.ok(dto);
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<MessageResponseDTO> forgotPassword(@Valid @RequestBody ForgotPasswordRequestDTO req) {
+        return ResponseEntity.ok(passwordResetService.requestPasswordReset(req.getEmail()));
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<MessageResponseDTO> resetPassword(@Valid @RequestBody ResetPasswordRequestDTO req) {
+        return ResponseEntity.ok(passwordResetService.resetPassword(req));
     }
 
 }

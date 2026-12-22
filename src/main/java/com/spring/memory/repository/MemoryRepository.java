@@ -11,4 +11,5 @@ import java.util.Optional;
 public interface MemoryRepository extends JpaRepository<Memory, Integer> {
     Page<Memory> findByBoardId(Integer id, Pageable pageable);
     List<Memory> findByTags_Id(Integer tid);
+    List<Memory> findByBoard_UserId(Integer userId);
 }
